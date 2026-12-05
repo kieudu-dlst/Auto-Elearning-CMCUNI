@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-learning API Tester</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <h1>E-learning API Tester</h1>
+    <p id="connection" role="status">Đang kiểm tra kết nối tab…</p>
+    <button id="load" type="button" disabled>Lấy danh sách môn học</button>
+    <p id="message" role="status" aria-live="polite"></p>
+    <dl>
+      <div><dt>Tổng số môn</dt><dd id="total">Chưa xác định</dd></div>
+      <div><dt>Số môn đã tải</dt><dd id="loaded">0</dd></div>
+    </dl>
+    <ul id="courses" aria-label="Danh sách môn học"></ul>
+    <p class="note">API đang chờ thông tin request enrolled. Kết nối được tab chưa có nghĩa là phiên đăng nhập còn hiệu lực.</p>
+  </main>
+  <script type="module" src="js/popup.js"></script>
+</body>
+</html>
