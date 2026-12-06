@@ -6,7 +6,7 @@ const errors = {
   SIGNER_NOT_READY: 'Chưa tải được cấu hình checksum. Hãy tải lại extension và tab.',
   COMPLETION_NOT_CONFIRMED: 'Server chưa xác nhận hoàn thành bài này.',
   RATE_LIMITED: 'Server giới hạn tốc độ (429). Hãy thử lại sau.',
-  LESSON_NO_LONGER_OPEN: 'Bài không còn đủ điều kiện mở.',
+  LESSON_NO_LONGER_OPEN: 'Bài không còn nằm trong danh sách chưa hoàn thành.',
   PREPARATION_NOT_READY: 'Chưa đọc được cấu hình slide của bài.',
   OBSERVER_OUTDATED: 'Tab đang chạy bộ lọc cũ. Hãy tải lại tab E-learning (Ctrl + R), rồi mở lại Kieu để chỉ lọc bài giảng.',
   AUTH_CONTEXT_MISSING: 'Chưa có ngữ cảnh phiên để tải tiến độ mới. Hãy tải lại tab E-learning.',
@@ -49,7 +49,7 @@ function renderExecution(courseCount) {
   ui['run-all'].disabled = startingRun || !courseCount;
   ui['run-all-label'].textContent = running ? 'DỪNG' : 'CHẠY TẤT CẢ';
   ui['run-all-badge'].textContent = running ? `${execution.completed}/${execution.total} bài` : 'Tối đa 3 bài';
-  ui['run-all'].title = running ? 'Dừng gửi các request tiếp theo' : 'Chạy các bài giảng chưa hoàn thành và đủ điều kiện mở trong tất cả môn';
+  ui['run-all'].title = running ? 'Dừng gửi các request tiếp theo' : 'Chạy các bài giảng chưa hoàn thành trong tất cả môn';
   ui['run-status'].hidden = execution.status === 'idle';
   if (execution.status === 'idle') return;
   const text = running ? `Đang xử lý: ${execution.completed}/${execution.total} bài đã được server xác nhận · ${execution.failed} lỗi`
@@ -102,7 +102,7 @@ function appendLessons(list, items, runnable = true) {
       const info = document.createElement('span');
       info.className = 'metadata';
       const p = item.preparation;
-      info.textContent = p.state === 'ready' ? `${p.totalSlides} slide · ${p.quizCount} quiz · ${p.totalItems} mục tính tiến độ`
+      info.textContent = p.state === 'ready' ? `${p.totalSlides} slide`
         : p.state === 'error' ? 'Chưa đọc được số slide. Kiểm tra quyền tải nội dung hoặc cấu trúc bài.'
         : 'Đang đọc số slide và chuẩn bị các mốc tiến độ…';
       copy.append(info);
@@ -216,7 +216,7 @@ async function refreshAutomatic(force = false) {
     ui['uncertain-summary'].textContent = `${detail.uncertain.length} bài giảng cần kiểm tra điều kiện`;
     ui['lesson-count'].textContent = `${detail.openIncomplete.length} bài`;
     const closedCount = detail.counts.closedIncomplete;
-    ui['lesson-message'].textContent = detail.openIncomplete.length ? `${detail.openIncomplete.length} bài giảng có thể học`
+    ui['lesson-message'].textContent = detail.openIncomplete.length ? `${detail.openIncomplete.length} bài giảng chưa hoàn thành`
       : detail.uncertain.length || closedCount ? 'Chưa có bài giảng đủ điều kiện mở.' : 'Đã hoàn thành toàn bộ bài giảng của môn này.';
     if (closedCount) ui['lesson-message'].textContent += ` ${closedCount} bài chưa hoàn thành đang bị khóa hoặc ngoài lịch mở.`;
     ui['lesson-message'].dataset.state = !detail.openIncomplete.length && !detail.uncertain.length && !closedCount ? 'complete' : '';

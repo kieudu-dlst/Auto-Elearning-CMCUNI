@@ -90,8 +90,8 @@
         if (!preparation || preparation.state !== 'ready') throw new Error(preparation?.error || 'PREPARATION_NOT_READY');
         if (preparation.courseId !== job.courseId) throw new Error('INVALID_COURSE_ID');
         // Như tool mẫu: gửi nối tiếp các mốc, không chèn thời gian ngủ.
-        // Metadata/chỉ số và completion dùng quy tắc frontend đã đối chiếu.
-        const steps = [...preparation.progressSteps.slice(1), preparation.completionStep];
+        // Slide 1..N, lượt cuối 100%/true và metadata = String(N).
+        const steps = [...preparation.progressSteps, preparation.completionStep];
         for (const step of steps) {
           if (!current(task)) return;
           if (!eligible(job.courseCode, job.lessonItemId)) throw new Error('LESSON_NO_LONGER_OPEN');

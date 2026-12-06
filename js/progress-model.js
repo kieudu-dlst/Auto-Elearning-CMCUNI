@@ -35,16 +35,20 @@ function md5Upper(text) {
   return state.map(word => Array.from({ length: 4 }, (_, i) => ((word >>> (i * 8)) & 255).toString(16).padStart(2, '0')).join('')).join('').toUpperCase();
 }
 
-// totalItems: tổng mục trình phát, gồm quiz (không dùng totalSlides nội dung).
-// completed chỉ truyền true khi đã quan sát sự kiện hoàn thành của trình phát.
-function calculateLessonProgress({ slideIndex, totalItems, completed = false }) {
-  if (!Number.isSafeInteger(totalItems) || totalItems < 1 || !Number.isSafeInteger(slideIndex) ||
-      slideIndex < 0 || slideIndex >= totalItems || typeof completed !== 'boolean') throw new Error('INVALID_SLIDE_PROGRESS');
-  if (completed && slideIndex !== totalItems - 1) throw new Error('INVALID_COMPLETION_POSITION');
+// Content slides numbered 1..N; quizzes are excluded from progress.
+function calculateLessonProgress({ slideNumber, totalSlides }) {
+  if (!Number.isSafeInteger(totalSlides) || totalSlides < 1 || !Number.isSafeInteger(slideNumber) ||
+      slideNumber < 1 || slideNumber > totalSlides) throw new Error('INVALID_SLIDE_PROGRESS');
+  const completed = slideNumber === totalSlides;
+  return { progress: completed ? 100 : Math.floor(slideNumber / totalSlides * 100),
+    isCompleted: completed ? true : null, metaData: String(slideNumber) };
+}
+function createLessonProgressPlan(totalSlides) {
+  if (!Number.isSafeInteger(totalSlides) || totalSlides < 1) throw new Error('NO_CONTENT_SLIDES');
   return {
-    progress: completed ? 100 : Math.trunc(slideIndex / totalItems * 100),
-    isCompleted: completed ? true : null,
-    metaData: String(slideIndex)
+    progressSteps: Array.from({ length: totalSlides - 1 }, (_, index) =>
+      calculateLessonProgress({ slideNumber: index + 1, totalSlides })),
+    completionStep: calculateLessonProgress({ slideNumber: totalSlides, totalSlides })
   };
 }
 
@@ -78,5 +82,5 @@ function buildProgressPayload(fields, key) {
   return { ...payload, checkSum: createProgressChecksum(payload, key) };
 }
 
-globalThis.ElearningProgressModel = Object.freeze({md5Upper, calculateLessonProgress, createProgressChecksum, buildProgressPayload});
+globalThis.ElearningProgressModel = Object.freeze({md5Upper, calculateLessonProgress, createLessonProgressPlan, createProgressChecksum, buildProgressPayload});
 })();

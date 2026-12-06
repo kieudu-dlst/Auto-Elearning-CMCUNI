@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Kieu",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Kiểm tra kết nối tab E-learning và danh sách môn học đã đăng ký.",
   "permissions": ["activeTab", "scripting"],
   "content_scripts": [{

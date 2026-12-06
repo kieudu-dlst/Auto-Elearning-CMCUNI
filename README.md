@@ -1,16 +1,16 @@
-# StudyFlow — danh sách bài giảng
+﻿# StudyFlow — danh sách bài giảng
 
-Chrome/Edge Manifest V3, HTML/CSS/JavaScript thuần, không cần build. Phiên bản 0.5.1 tự nhận danh sách enrolled của trang sau đăng nhập và tải chi tiết các môn bằng phiên hiện tại, tối đa **3 request đồng thời**, rồi hiển thị bài chưa hoàn thành. Không cần mở từng môn hoặc giữ popup mở khi tải.
+Chrome/Edge Manifest V3, HTML/CSS/JavaScript thuần, không cần build. Phiên bản 0.8.0 tự nhận danh sách enrolled của trang sau đăng nhập và tải chi tiết các môn bằng phiên hiện tại, tối đa **3 request đồng thời**, rồi hiển thị bài chưa hoàn thành. Không cần mở từng môn hoặc giữ popup mở khi tải.
 
 ## Cài đặt và cập nhật
 
 1. Mở `chrome://extensions` hoặc `edge://extensions`, bật Developer mode.
-2. Chọn Load unpacked và chọn thư mục chứa `manifest.json`. Nếu đã cài, bấm biểu tượng Reload của extension; kiểm tra phiên bản **0.5.2**.
+2. Chọn Load unpacked và chọn thư mục chứa `manifest.json`. Nếu đã cài, bấm biểu tượng Reload của extension; kiểm tra phiên bản **0.8.0**.
 3. **Tải lại tab `https://elearning.cmcu.edu.vn` sau khi Reload extension.** Script quan sát cần chạy trước script ứng dụng. Chỉ mở lại popup trên tab cũ là chưa đủ.
 4. Đăng nhập nếu cần, mở trang có danh sách khóa học và đợi trang tải danh sách.
 5. Khi trang gọi enrolled thành công, tool tự tải course-detail với tối đa 3 request. Mở popup để xem tiến độ. Popup kiểm tra trạng thái mỗi giây; tiến độ môn đang chọn được lấy mới khi mở popup, đổi môn và mỗi 15 giây khi popup đang mở. Đóng popup sẽ dừng cập nhật định kỳ.
-6. Chọn môn trong dropdown: tool lấy tiến độ mới và hiển thị khi tải xong. Chỉ môn đang chọn được cập nhật định kỳ; không tải lại toàn bộ môn mỗi 15 giây. Không cần bấm nút đọc môn. Popup giữ tất cả môn trong danh sách, kể cả môn đã hoàn thành. Người dùng chọn môn để xem bài giảng và tiến độ. Biểu tượng làm mới gửi GET course-detail mới cho môn đang chọn. Nút Run đang bị vô hiệu hóa vì chức năng chạy bài giảng chưa triển khai. Nếu trang không tự gọi enrolled, tool sẽ chờ; hãy vào trang có danh sách khóa học.
-7. Danh sách chính chỉ có bài đủ điều kiện mở và chưa hoàn thành; bài đã hoàn thành không hiển thị. Mở nhóm **Bài chưa xác định điều kiện** để đối chiếu các trường hợp chưa đủ dữ kiện. Không tự điều hướng người dùng đến từng môn.
+6. Chọn môn trong dropdown: tool lấy tiến độ mới và hiển thị khi tải xong. Chỉ môn đang chọn được cập nhật định kỳ; không tải lại toàn bộ môn mỗi 15 giây. Không cần bấm nút đọc môn. Popup giữ tất cả môn trong danh sách, kể cả môn đã hoàn thành. Người dùng chọn môn để xem bài giảng và tiến độ. Biểu tượng làm mới gửi GET course-detail mới cho môn đang chọn. Bấm Run để xử lý một bài hoặc CHẠY TẤT CẢ để xử lý các môn; nút dưới đổi thành DỪNG khi đang chạy. Nếu trang không tự gọi enrolled, tool sẽ chờ; hãy vào trang có danh sách khóa học.
+7. Danh sách bài chỉ xét type 6 và trạng thái chưa hoàn thành; không tự loại theo lịch, khóa môn hoặc điều kiện tiên quyết. Không tự điều hướng người dùng đến từng môn.
 
 Cần Chrome/Edge hỗ trợ content script Manifest V3 `world: 'MAIN'` (Chrome 111 trở lên hoặc Edge Chromium tương ứng).
 
@@ -51,16 +51,15 @@ Chưa có request: hướng dẫn tải lại/mở danh sách trên trang. Reque
 
 ## Bộ lọc bài cần học
 
-Duyệt `data.sections[].lessons[].items[]`. Chỉ đưa bài giảng e-learning có `type === 6` vào danh sách và số đếm hoàn thành/chưa hoàn thành. Đây là loại bài giảng đã đối chiếu trong response thực tế. Slides/tài liệu (`type: 2`), bài tập/quiz (`type: 1`) và các loại khác không nằm trong bộ lọc. Quy tắc không dựa riêng vào `hasGrading`, vì bài tập cũng có cờ này.
+Duyệt `data.sections[].lessons[].items[]`, chỉ giữ bài giảng `type === 6`. Nếu `item.isCompleted === true` hoặc `item.progress.isCompleted === true`, bài đã hoàn thành và bị loại. Các trường hợp còn lại được coi là chưa hoàn thành, kể cả khi thiếu cờ. Không kiểm tra thêm lịch mở, khóa môn, xuất bản, học tuần tự hoặc điều kiện tiên quyết. Quyền thực tế vẫn do API server quyết định.
 
-- Nếu `item.isCompleted` hoặc `item.progress.isCompleted` là `true`, loại khỏi danh sách cần học. JSON thực tế có trường hợp cờ ngoài `false`, cờ trong `true`; chỉ kiểm tra cờ ngoài sẽ báo sai. Nếu không có cờ `true` và có ít nhất một cờ `false`, coi là chưa hoàn thành; thiếu cả hai là chưa xác định. Không suy ra hoàn thành từ phần trăm hoặc điểm.
-- Kiểm tra course đã ghi danh/không khóa và `isPublished` của section, lesson, item. Bị khóa/chưa xuất bản được loại; thiếu trạng thái là chưa xác định.
-- Kiểm tra lịch section `openCondition.activeTime` và lịch item `activeTime`, có xét mở lại. `null` biểu diễn không có lịch theo mô hình tham khảo; trường thiếu/ngày sai là chưa xác định. Ngày có timezone được so sánh theo timestamp. Hai mốc sentinel năm 0001/9999 trong mẫu biểu diễn không giới hạn; các ngày khác thiếu timezone không tự đoán múi giờ.
-- Lịch mở lại còn hạn có danh sách email riêng: chưa xác định người dùng áp dụng, không coi mặc nhiên được mở. Lịch mở lại có `userEmails: []` được coi áp dụng chung theo logic tham khảo; cần đối chiếu giao diện thật khi kiểm thử.
-- `sequentialLearning: true` hoặc điều kiện tiên quyết khác rỗng: chưa xác minh quy tắc đầy đủ, xếp chưa xác định khi lịch cho phép, không tự suy ra đủ điều kiện. Khi lịch thường và lịch mở lại đều đóng thì loại theo lịch.
-- Tính lại điều kiện thời gian mỗi lần bấm đọc, không giữ kết luận mở từ thời điểm nhận response. Kết quả là đánh giá từ dữ liệu đã quan sát, không thay thế quyết định cấp quyền của server. Đối chiếu với khóa/mở trên trang trước khi mở rộng quy tắc.
+Sau khi lọc, tự lấy item-content và HTML iSpring để đếm slide nội dung (`data/slideN.js`), loại quiz khỏi số slide dùng tính tiến độ. Không dùng tổng mục gồm quiz làm mẫu số. Bài không có slide nội dung hoặc sai cấu trúc sẽ báo lỗi, không mặc định 1 slide.
 
-Giao diện Kieu hiển thị tất cả môn đã nhận trong dropdown, kèm trạng thái bài giảng; môn đang tải/lỗi vẫn được giữ kèm nhãn trạng thái, không bị coi là hoàn thành. Bài đang khóa và chưa xác định được thông báo riêng. Không hiển thị ID hoặc mã loại trên từng dòng bài giảng. Chỉ có hàng đợi GET chi tiết môn. Chưa triển khai quét nội dung bài, checksum, cập nhật tiến độ, LearnerActiveLog hoặc xử lý tiến độ hàng loạt. Không chạy POST của code mẫu, không dùng token/tenant ghi cứng trong file mẫu. Người dùng không cần cài Node.js để dùng extension; Node chỉ dùng chạy test khi phát triển.
+Quy tắc 0.8.0 theo yêu cầu người dùng: đánh số slide từ 1 đến N; progress = floor(slide / N * 100). Các lượt trước N gửi isCompleted null, metaData = String(slide). Lượt N gửi progress 100, isCompleted true, metaData = String(N). Không làm quiz, không kiểm tra passed quiz. Đây là quy tắc gửi của tool, không phải mô phỏng toàn bộ trình phát website.
+
+Payload gồm đúng 7 trường: lessonItemId, courseId, progress, isCompleted, metaData, videoId (null cho loại bài này), checkSum. Checksum MD5 viết hoa theo tool tham khảo; null được đổi thành false chỉ trong đầu vào băm. Token/tenant lấy từ phiên trang hiện tại; không dùng thông tin đăng nhập trong file mẫu.
+
+Run/CHẠY TẤT CẢ xử lý tối đa 3 bài song song, các mốc trong cùng bài gửi nối tiếp, không chèn thời gian chờ. Đọc lại course-detail một lần mỗi môn để xác minh hoàn thành. Không báo Xong chỉ dựa trên HTTP 200. DỪNG ngừng các mốc tiếp theo; request đã tới server có thể vẫn được ghi nhận. Đóng popup không hủy hàng đợi, đóng/tải lại tab sẽ hủy.
 
 ## Kiểm thử
 
@@ -82,7 +81,7 @@ Test kiểm tra fetch/XHR, giữ body gốc, lọc URL/method, chuẩn hóa dữ
 
 ## Cấu trúc
 
-Đọc số slide theo bài bằng `loadLessonSlideInfo(itemContent)` trong `js/slide-info.js` (truyền phần `data` từ response item-content). Hàm tải một HTML tại đường dẫn static, giải mã Base64 + zlib của `presInfo`, đếm mục `data/slideN.js` và tách `data/quizN.js`. Kết quả có `totalSlides`, `totalItems`, `quizCount`, danh sách slide cùng `presentationIndex` gốc. Không dùng `s.length` hoặc số thứ tự asset lớn nhất thay số slide nội dung. Có thể đọc HTML đã có bằng `readLessonSlideInfo({ itemContent, html })`. Hàm không thực thi script, không gửi tiến độ, không mặc định 1 slide khi lỗi và chưa được nối vào popup. GET static không gửi token/cookie; cần xác minh CORS trên trình duyệt khi tích hợp. Số slide nội dung chưa được coi là quy tắc tính phần trăm của website.
+Đọc số slide theo bài bằng `loadLessonSlideInfo(itemContent)` trong `js/slide-info.js` (truyền phần `data` từ response item-content). Hàm tải một HTML tại đường dẫn static, giải mã Base64 + zlib của `presInfo`, đếm mục `data/slideN.js` và tách `data/quizN.js`. Kết quả có `totalSlides`, `totalItems`, `quizCount`, danh sách slide cùng `presentationIndex` gốc. Không dùng `s.length` hoặc số thứ tự asset lớn nhất thay số slide nội dung. Có thể đọc HTML đã có bằng `readLessonSlideInfo({ itemContent, html })`. Hàm không thực thi script, không gửi tiến độ, không mặc định 1 slide khi lỗi và đã nối vào observer để tự tải cho từng bài chưa hoàn thành. GET static không gửi token/cookie; cần xác minh CORS trên trình duyệt khi tích hợp. Bản 0.8.0 dùng totalSlides nội dung làm mẫu số theo yêu cầu người dùng, không dùng totalItems gồm quiz.
 
 Kiểm tra bằng `node --test tests/slide-info.test.mjs`. Hai HTML người dùng cung cấp đã đọc được: 17 slide + 1 quiz và 5 slide + 1 quiz.
 
@@ -105,20 +104,8 @@ Bản 0.5.1 kiểm tra phiên bản bộ lọc trên tab trước khi đọc d�
 
 
 
-## Chu?n b? ti?n ?? b?i gi?ng ? 0.6.0
 
-Sau khi nh?n course-detail, observer t? l?c b?i gi?ng type 6 ch?a ho?n th?nh v? ?? ?i?u ki?n m?; g?i item-content b?ng ??ng m? m?n/ID b?i r?i t?i HTML static ?? ??c presInfo. B?i ?? ho?n th?nh, slides, quiz ??c l?p, b?i kh?a v? b?i ch?a x?c ??nh ?i?u ki?n kh?ng t? t?i n?i dung. K?t qu? gi? theo m? m?n + ID b?i trong phi?n tab, kh?ng t?i l?i HTML m?i 15 gi?y; t?i l?i tab ?? th? l?i b?i l?i. Kh?ng sao ch?p header phi?n sang domain static.
+## Cập nhật 0.8.0
 
-progressSteps l? c?c m?c d? t?nh, kh?ng ph?i ti?n ?? th?c ?? ghi nh?n. Ch? s? b?t ??u t? 0; progress = trunc(index / totalItems * 100), metaData = String(index), isCompleted = null. completionStep l? m?u ??i chi?u s? ki?n k?t th?c: 100%, true, metadata c?a ch? s? cu?i. C?c m?c ch? ???c g?i khi ng??i d?ng b?m Run/CH?Y T?T C?; kh?ng ghi nh?n ho?n th?nh trong giao di?n tr??c khi ??c l?i course-detail x?c nh?n.
+Bộ lọc và quy tắc payload đã thay đổi nên phải Reload extension và tải lại tab. Bridge có phiên bản để chặn snapshot/bộ lọc cũ. Luồng gửi được kiểm thử với server giả; chưa chạy thử POST trên tài khoản thật sau thay đổi này.
 
-js/presentation-model.js v? js/progress-model.js ch?a logic d?ng chung ? MAIN world. js/slide-info.js v? js/progress-payload.js xu?t l?i c?c h?m ?? cho module/test, tr?nh hai b?n tri?n khai kh?c nhau. buildProgressPayload(fields, key) t?o ??ng 7 tr??ng; checksum l? MD5 UTF-8 vi?t hoa c?a courseId|lessonItemId|progress|isCompleted|key, ??i null th?nh false ch? khi b?m. Kh?a checksum t? tool tham kh?o ???c c?u h?nh trong js/checksum-config.js (closure); kh?ng ch?a trong payload ho?c snapshot popup. File n?y kh?ng ch?a token/tenant. Checksum 94% v? 100% ?? ??i chi?u kh?p hai m?u ng??i d?ng cung c?p.
-
-## Ch?y b?i gi?ng ? 0.7.0
-
-B?m Run ?? x? l? ri?ng m?t b?i, ho?c CH?Y T?T C? ?? x? l? c?c m?n ?? nh?n. Tr??c khi g?i, tool l?y course-detail m?i v? ch? ch?n type 6 ch?a ho?n th?nh, ?? ?i?u ki?n m?. H?ng ??i chung t?i ?a 3 c?ng vi?c song song, m?i b?i g?i c?c m?c ti?n ?? n?i ti?p b?ng await, kh?ng ch?n sleep v? kh?ng t?i l?i HTML ?? c? k?t qu?. Kh?ng g?i ??ng th?i c?c m?c c?a c?ng m?t b?i. ??y l? g?i tr?c ti?p d? li?u ti?n ?? nh? tool m?u, kh?ng th?c hi?n xem n?i dung trong tr?nh ph?t.
-
-Payload g?m ??ng lessonItemId, courseId, isCompleted, progress, metaData, videoId, checkSum. C?c l??t th??ng b?t ??u t? ch? s? 1, isCompleted null; l??t cu?i l? 100%, true, metadata ch? s? cu?i theo frontend ?? ??i chi?u. Kh?a v? MD5 kh?ng ???c log ho?c ??a v?o bridge (ngo?i tr? ch?nh checkSum trong POST). Server ph?n h?i HTTP ho?c envelope l?i s? d?ng b?i ??; kh?ng t? retry POST ?? tr?nh g?i tr?ng. 429 b?o gi?i h?n t?c ??, 401/403/thi?u tenant h?y phi?n ch?y v? x?a ng? c?nh x?c th?c.
-
-Sau khi c?c b?i trong m?t m?n g?i xong, ch? g?i th?m m?t GET course-detail ?? x?c minh c?c ID ?? ho?n th?nh. HTTP 200 ??n thu?n kh?ng ?? b?o th?nh c?ng. M?i b?i c? tr?ng th?i ch?/?ang g?i/?ang x?c minh/xong/l?i; c? n?t D?NG ?? ng?ng g?i m?c ti?p theo. Request ?? t?i server tr??c thao t?c d?ng c? th? v?n ???c ghi nh?n. ??ng popup kh?ng d?ng h?ng ??i; t?i l?i/??ng tab s? h?y. Kh?ng c? cam k?t th?i gian c? ??nh v? ph? thu?c m?ng v? server.
-
-Ki?m th? to?n b?: node --test tests/*.test.mjs. Lu?ng POST ???c ki?m th? v?i server gi?, ch?a ch?y tr?n t?i kho?n th?t.

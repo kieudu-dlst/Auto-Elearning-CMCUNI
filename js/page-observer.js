@@ -315,17 +315,13 @@
       entry.quizCount = info.quizCount;
       entry.source = info.source;
       // Các mốc dự tính để đối chiếu, không phải tiến độ đã học trên server.
-      entry.progressSteps = Array.from({ length: info.totalItems }, (_, slideIndex) =>
-        progressModel.calculateLessonProgress({ slideIndex, totalItems: info.totalItems }));
-      entry.completionStep = progressModel.calculateLessonProgress({
-        slideIndex: info.totalItems - 1, totalItems: info.totalItems, completed: true
-      });
+      Object.assign(entry, progressModel.createLessonProgressPlan(info.totalSlides));
       entry.state = 'ready';
       entry.receivedAt = Date.now();
     } catch (error) {
       if (task.generation !== generation || preparations.get(task.key) !== entry) return;
       const known = ['INVALID_ITEM_CONTENT', 'INVALID_PRESENTATION_HTML', 'PRESENTATION_CONFIG_NOT_FOUND',
-        'INVALID_PRESENTATION_DATA', 'UNSUPPORTED_PRESENTATION_ITEM', 'PRESENTATION_TOO_LARGE', 'PRESENTATION_HTTP_ERROR'];
+        'INVALID_PRESENTATION_DATA', 'UNSUPPORTED_PRESENTATION_ITEM', 'PRESENTATION_TOO_LARGE', 'PRESENTATION_HTTP_ERROR', 'NO_CONTENT_SLIDES'];
       entry.state = 'error';
       entry.error = controller.signal.aborted ? 'PAGE_REQUEST_TIMEOUT' : known.includes(error.message) ? error.message : 'NETWORK_ERROR';
     } finally {
@@ -379,7 +375,7 @@
   Object.defineProperty(window, key, {
     value: Object.freeze({
       filterVersion: model.filterVersion,
-      preparationVersion: 1,
+      preparationVersion: 2,
       executionVersion: 1,
       startRun(courseCode = null, lessonItemId = null) {
         if (!runner || typeof globalThis.ElearningProgressSigner !== 'function') return { error: 'SIGNER_NOT_READY' };

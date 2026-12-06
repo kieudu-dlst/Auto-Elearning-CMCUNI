@@ -44,7 +44,7 @@ export async function readAutomaticState(connection) {
       func: () => {
         if (location.origin !== 'https://elearning.cmcu.edu.vn') return null;
         const observer = window.__ELEARNING_API_TESTER_V1__;
-        if (observer && (observer.filterVersion !== 'lectures-6-v1' || observer.preparationVersion !== 1)) return { error: 'OBSERVER_OUTDATED' };
+        if (observer && (observer.filterVersion !== 'lectures-pending-v2' || observer.preparationVersion !== 2)) return { error: 'OBSERVER_OUTDATED' };
         return observer?.readBatch?.() ?? null;
       } });
   } catch { throw new ApiError('TAB_UNAVAILABLE'); }
@@ -81,7 +81,7 @@ export async function loadEnrolledCourses(connection) {
         if (location.origin !== 'https://elearning.cmcu.edu.vn') return { error: 'TAB_CHANGED' };
         const observer = window.__ELEARNING_API_TESTER_V1__;
         if (!observer || typeof observer.read !== 'function') return { error: 'OBSERVER_NOT_READY' };
-        if (observer.filterVersion !== 'lectures-6-v1' || observer.preparationVersion !== 1) return { error: 'OBSERVER_OUTDATED' };
+        if (observer.filterVersion !== 'lectures-pending-v2' || observer.preparationVersion !== 2) return { error: 'OBSERVER_OUTDATED' };
         return observer.read();
       }
     });
@@ -112,7 +112,7 @@ export async function loadCourseLessons(connection, courseCode, refresh = false)
         if (location.origin !== 'https://elearning.cmcu.edu.vn') return { error: 'TAB_CHANGED' };
         const observer = window.__ELEARNING_API_TESTER_V1__;
         if (typeof observer?.readDetail !== 'function') return { error: 'OBSERVER_NOT_READY' };
-        if (observer.filterVersion !== 'lectures-6-v1' || observer.preparationVersion !== 1) return { error: 'OBSERVER_OUTDATED' };
+        if (observer.filterVersion !== 'lectures-pending-v2' || observer.preparationVersion !== 2) return { error: 'OBSERVER_OUTDATED' };
         return observer.readDetail(code, fresh);
       }
     });
@@ -130,14 +130,14 @@ export async function loadCourseLessons(connection, courseCode, refresh = false)
     if (!value || value.courseCode !== courseCode || !['queued', 'loading', 'ready', 'error'].includes(value.state)) return false;
     if (value.state !== 'ready') return value.state !== 'error' || typeof value.error === 'string';
     return Number.isSafeInteger(value.totalItems) && value.totalItems > 0 &&
-      Number.isSafeInteger(value.totalSlides) && value.totalSlides >= 0 &&
+      Number.isSafeInteger(value.totalSlides) && value.totalSlides > 0 &&
       Number.isSafeInteger(value.quizCount) && value.quizCount >= 0 &&
       value.totalSlides + value.quizCount === value.totalItems &&
-      Array.isArray(value.progressSteps) && value.progressSteps.length === value.totalItems &&
-      value.progressSteps.every((step, index) => step.metaData === String(index) && step.isCompleted === null &&
-        step.progress === Math.trunc(index / value.totalItems * 100)) &&
+      Array.isArray(value.progressSteps) && value.progressSteps.length === value.totalSlides - 1 &&
+      value.progressSteps.every((step, index) => step.metaData === String(index + 1) && step.isCompleted === null &&
+        step.progress === Math.floor((index + 1) / value.totalSlides * 100)) &&
       value.completionStep?.progress === 100 && value.completionStep.isCompleted === true &&
-      value.completionStep.metaData === String(value.totalItems - 1);
+      value.completionStep.metaData === String(value.totalSlides);
   };
   const validItem = item => item && (typeof item.id === 'string' ||
     (typeof item.id === 'number' && Number.isFinite(item.id))) && typeof item.title === 'string' &&
