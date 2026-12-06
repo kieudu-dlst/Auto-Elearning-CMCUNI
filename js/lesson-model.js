@@ -33,6 +33,8 @@
       for (const lesson of section.lessons) {
         if (!lesson || !Array.isArray(lesson.items)) throw new Error('INVALID_RESPONSE');
         for (const item of lesson.items) {
+          // Không giữ slides/quiz trong snapshot bài giảng ngay từ bước đọc API.
+          if (item && item.type !== 6) continue;
           if (!item || !scalar(item.itemId) || typeof item.title !== 'string') throw new Error('INVALID_RESPONSE');
           const completed = item.isCompleted === true || item.progress?.isCompleted === true;
           const pending = item.isCompleted === false || item.progress?.isCompleted === false;
@@ -102,5 +104,5 @@
     return { courseCode: detail.courseCode, courseTitle: detail.courseTitle,
       openIncomplete, uncertain, counts };
   }
-  globalThis.ElearningLessonModel = Object.freeze({ normalize, evaluate });
+  globalThis.ElearningLessonModel = Object.freeze({ filterVersion: 'lectures-6-v1', normalize, evaluate });
 })();

@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Kieu",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "description": "Kiểm tra kết nối tab E-learning và danh sách môn học đã đăng ký.",
   "permissions": ["activeTab", "scripting"],
   "content_scripts": [{
     "matches": ["https://elearning.cmcu.edu.vn/*"],
-    "js": ["js/lesson-model.js", "js/page-observer.js"],
+    "js": ["js/lesson-model.js", "js/presentation-model.js", "js/progress-model.js", "js/checksum-config.js", "js/lesson-runner.js", "js/page-observer.js"],
     "run_at": "document_start",
     "world": "MAIN"
   }],

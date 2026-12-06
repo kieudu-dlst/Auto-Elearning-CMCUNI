@@ -5,6 +5,7 @@
 <title>Kieu</title><link rel="stylesheet" href="popup.css">
 </head>
 <body><main>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
 <header class="header">
 <h1><span class="brand-icon" aria-hidden="true">◆</span> Kieu</h1>
 <span id="connection" class="connection">Đang kết nối</span>
@@ -12,15 +13,16 @@
 </header>
 <section class="content">
 <p id="message" class="banner" role="status" aria-live="polite">Đang tìm các môn còn bài giảng chưa học…</p>
-<div class="course-field"><label for="course-select">Chọn môn học</label>
+<div class="course-field"><label id="course-label" for="course-select">Chọn môn học</label>
 <select id="course-select" disabled><option value="">Đang tải môn học…</option></select>
 </div>
 <div class="list-heading"><h2>Danh sách bài giảng</h2><span id="lesson-count" class="count">0 bài</span></div>
 <div class="lesson-area" tabindex="0" role="region" aria-label="Nội dung và trạng thái bài giảng">
+<p id="run-status" class="lesson-message" role="status" aria-live="polite" hidden></p>
 <p id="lesson-message" class="lesson-message" role="status" aria-live="polite"></p>
 <ul id="lessons" class="lesson-list" aria-label="Bài giảng chưa hoàn thành"></ul>
 <details id="uncertain-panel" hidden><summary id="uncertain-summary">Bài giảng cần kiểm tra điều kiện</summary><ul id="uncertain-lessons" class="lesson-list"></ul></details>
 <p id="lesson-source" class="note"></p></div><p id="batch-status" class="note batch-status" role="status"></p>
-<footer><button id="other-course" class="button button--outline secondary" type="button">Chọn môn khác</button>
-<p class="note footer-note">Tự cập nhật mỗi 15 giây · Chức năng Run đang phát triển</p></footer>
+<footer><button id="run-all" class="button button--primary secondary button--run-all" type="button" disabled title="Chạy các bài giảng chưa hoàn thành và đủ điều kiện mở trong tất cả môn"><span class="run-all-icon" aria-hidden="true">▶</span><span id="run-all-label">CHẠY TẤT CẢ</span><span id="run-all-badge" class="run-all-badge">Tối đa 3 bài</span></button>
+<p class="note footer-note">Chạy tối đa 3 bài song song · Xác minh hoàn thành từ server</p></footer>
 </section></main><script type="module" src="js/popup.js"></script></body></html>
