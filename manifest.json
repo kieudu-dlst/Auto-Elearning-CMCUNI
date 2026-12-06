@@ -1,11 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "E-learning API Tester",
-  "version": "0.1.0",
+  "name": "Kieu",
+  "version": "0.5.0",
   "description": "Kiểm tra kết nối tab E-learning và danh sách môn học đã đăng ký.",
   "permissions": ["activeTab", "scripting"],
+  "content_scripts": [{
+    "matches": ["https://elearning.cmcu.edu.vn/*"],
+    "js": ["js/lesson-model.js", "js/page-observer.js"],
+    "run_at": "document_start",
+    "world": "MAIN"
+  }],
   "action": {
-    "default_title": "E-learning API Tester",
+    "default_title": "Kieu",
     "default_popup": "popup.html"
   }
 }

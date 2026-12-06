@@ -1,24 +1,26 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>E-learning API Tester</title>
-  <link rel="stylesheet" href="popup.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kieu</title><link rel="stylesheet" href="popup.css">
 </head>
-<body>
-  <main>
-    <h1>E-learning API Tester</h1>
-    <p id="connection" role="status">Đang kiểm tra kết nối tab…</p>
-    <button id="load" type="button" disabled>Lấy danh sách môn học</button>
-    <p id="message" role="status" aria-live="polite"></p>
-    <dl>
-      <div><dt>Tổng số môn</dt><dd id="total">Chưa xác định</dd></div>
-      <div><dt>Số môn đã tải</dt><dd id="loaded">0</dd></div>
-    </dl>
-    <ul id="courses" aria-label="Danh sách môn học"></ul>
-    <p class="note">API đang chờ thông tin request enrolled. Kết nối được tab chưa có nghĩa là phiên đăng nhập còn hiệu lực.</p>
-  </main>
-  <script type="module" src="js/popup.js"></script>
-</body>
-</html>
+<body><main>
+<header class="header">
+<h1><span class="brand-icon" aria-hidden="true">◆</span> Kieu</h1>
+<span id="connection" class="connection">Đang kết nối</span>
+<button id="load" class="button button--icon refresh" type="button" aria-label="Làm mới tiến độ" title="Làm mới tiến độ">↻</button>
+</header>
+<section class="content">
+<p id="message" class="banner" role="status" aria-live="polite">Đang tìm các môn còn bài giảng chưa học…</p>
+<div class="course-field"><label for="course-select">Chọn môn học</label>
+<select id="course-select" disabled><option value="">Đang tải môn học…</option></select>
+</div>
+<div class="list-heading"><h2>Danh sách bài giảng</h2><span id="lesson-count" class="count">0 bài</span></div>
+<div class="lesson-area" tabindex="0" role="region" aria-label="Nội dung và trạng thái bài giảng">
+<p id="lesson-message" class="lesson-message" role="status" aria-live="polite"></p>
+<ul id="lessons" class="lesson-list" aria-label="Bài giảng chưa hoàn thành"></ul>
+<details id="uncertain-panel" hidden><summary id="uncertain-summary">Bài giảng cần kiểm tra điều kiện</summary><ul id="uncertain-lessons" class="lesson-list"></ul></details>
+<p id="lesson-source" class="note"></p></div><p id="batch-status" class="note batch-status" role="status"></p>
+<footer><button id="other-course" class="button button--outline secondary" type="button">Chọn môn khác</button>
+<p class="note footer-note">Tự cập nhật mỗi 15 giây · Chức năng Run đang phát triển</p></footer>
+</section></main><script type="module" src="js/popup.js"></script></body></html>
