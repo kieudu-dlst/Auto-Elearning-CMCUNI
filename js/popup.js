@@ -12,7 +12,7 @@ const errors = {
   AUTH_CONTEXT_MISSING: 'Chưa có ngữ cảnh phiên để tải tiến độ mới. Hãy tải lại tab E-learning.',
   WAIT_FOR_DETAIL_REQUEST: 'Chi tiết môn chưa sẵn sàng. Tool sẽ tự tải sau khi nhận danh sách enrolled từ trang chính.',
   NO_TAB: 'Không tìm thấy tab có thể truy cập.',
-  WRONG_ORIGIN: 'Hãy mở tab https://elearning.cmcu.edu.vn rồi mở lại extension.',
+  WRONG_ORIGIN: 'Hãy truy cập E-learning rồi mở lại extension.',
   TAB_UNAVAILABLE: 'Không thể truy cập tab. Hãy tải lại trang và mở lại extension.',
   TAB_CHANGED: 'Tab đã chuyển trang. Hãy quay lại E-learning.',
   TAB_LOADING: 'Trang đang tải. Hãy đợi trang tải xong rồi thử lại.',
@@ -32,7 +32,7 @@ const errors = {
 };
 const ui = Object.fromEntries(['connection', 'load', 'message', 'course-select', 'lesson-count',
   'lesson-message', 'lessons', 'uncertain-panel', 'uncertain-summary', 'uncertain-lessons',
-  'lesson-source', 'batch-status', 'run-status', 'run-all', 'run-all-label', 'run-all-badge'].map(id => [id, document.getElementById(id)]));
+  'lesson-source', 'batch-status', 'run-status', 'run-all', 'run-all-label', 'run-all-badge', 'open-elearning'].map(id => [id, document.getElementById(id)]));
 const attempts = new Map();
 const coursePicker = createCoursePicker(ui['course-select']);
 let lastDetailKey = '';
@@ -74,6 +74,7 @@ async function beginRun(lessonItemId = null) {
 function setStatus(element, text, state = '') {
   element.textContent = text;
   element.dataset.state = state;
+  if (element === ui.message) ui['open-elearning'].hidden = true;
 }
 
 function clearLessons() {
@@ -166,6 +167,7 @@ function updateCourses(result, batch) {
     optionsKey = key;
   }
   ui.message.dataset.state = '';
+  ui['open-elearning'].hidden = true;
   ui.message.textContent = unresolved.length
     ? `Đã nhận ${courses.length} môn · ${unresolved.length} môn đang kiểm tra tiến độ`
     : candidates.length ? `Đã nhận ${courses.length} môn · ${remaining.length} môn còn bài giảng chưa hoàn thành` : 'Chưa có môn học trong danh sách';
@@ -227,6 +229,7 @@ async function refreshAutomatic(force = false) {
     ui['run-all'].disabled = execution.status !== 'running';
     lastDetailKey = '';
     setStatus(ui.message, errors[error.code] || 'Không thể cập nhật dữ liệu E-learning.', 'error');
+    ui['open-elearning'].hidden = !['WRONG_ORIGIN', 'NO_TAB', 'TAB_CHANGED', 'AUTH_REQUIRED', 'SESSION_EXPIRED'].includes(error.code);
     setStatus(ui['lesson-message'], '');
     if (['OBSERVER_OUTDATED', 'AUTH_REQUIRED', 'FORBIDDEN', 'TENANT_REQUIRED', 'WRONG_ORIGIN', 'NO_TAB', 'TAB_CHANGED'].includes(error.code)) {
       setStatus(ui.connection, 'Chưa kết nối');

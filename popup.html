@@ -1,28 +1,34 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kieu</title><link rel="stylesheet" href="popup.css">
+<title>Kieu — Bauhaus</title><link rel="stylesheet" href="popup.css">
 </head>
 <body><main>
-<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
 <header class="header">
-<h1><span class="brand-icon" aria-hidden="true">◆</span> Kieu</h1>
-<span id="connection" class="connection">Đang kết nối</span>
-<button id="load" class="button button--icon refresh" type="button" aria-label="Làm mới tiến độ" title="Làm mới tiến độ">↻</button>
+
+<div class="session"><h1 aria-label="Kieu">KIEU<span class="brand-shapes" aria-hidden="true"><i></i><i></i><i></i></span></h1><div class="theme-picker"><button id="theme-toggle" class="button theme-toggle" type="button" aria-expanded="false" aria-controls="theme-panel">◐ Đổi giao diện</button><div id="theme-panel" class="theme-panel" aria-labelledby="theme-title" hidden>
+<div class="theme-panel-heading"><span id="theme-title">CHỌN SẮC THÁI</span><span aria-hidden="true">◯ □ △</span></div>
+
+<div class="theme-options" role="group" aria-label="Bảng màu giao diện">
+<button type="button" class="theme-option" data-palette="pink" aria-pressed="false"><span class="palette-preview palette-preview--pink" aria-hidden="true"><i></i><i></i><i></i></span><span class="palette-copy"><strong>Hồng cá tính</strong><small>Hồng · đen · kem</small></span><span class="palette-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-palette="earth" aria-pressed="false"><span class="palette-preview palette-preview--earth" aria-hidden="true"><i></i><i></i><i></i></span><span class="palette-copy"><strong>Ấm sắc đất</strong><small>Cam đất · kem · nâu</small></span><span class="palette-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-palette="purple" aria-pressed="false"><span class="palette-preview palette-preview--purple" aria-hidden="true"><i></i><i></i><i></i></span><span class="palette-copy"><strong>Tím phá cách</strong><small>Tím · vàng · trắng</small></span><span class="palette-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-palette="navy" aria-pressed="false"><span class="palette-preview palette-preview--navy" aria-hidden="true"><i></i><i></i><i></i></span><span class="palette-copy"><strong>Navy thanh lịch</strong><small>Navy · kem · cam</small></span><span class="palette-check" aria-hidden="true">✓</span></button>
+<button type="button" class="theme-option" data-palette="bauhaus" aria-pressed="false"><span class="palette-preview palette-preview--bauhaus" aria-hidden="true"><i></i><i></i><i></i></span><span class="palette-copy"><strong>Bauhaus nguyên bản</strong><small>Đỏ · xanh · vàng</small></span><span class="palette-check" aria-hidden="true">✓</span></button>
+</div></div></div></div>
+<div class="connection-row"><span id="connection" class="connection">Đang kết nối</span><button id="load" class="button refresh" type="button" aria-label="Làm mới tiến độ" title="Làm mới tiến độ">↻ Làm mới</button></div>
 </header>
-<section class="content">
-<p id="message" class="banner" role="status" aria-live="polite">Đang tìm các môn còn bài giảng chưa học…</p>
-<div class="course-field"><label id="course-label" for="course-select">Chọn môn học</label>
-<select id="course-select" disabled><option value="">Đang tải môn học…</option></select>
-</div>
-<div class="list-heading"><h2>Danh sách bài giảng</h2><span id="lesson-count" class="count">0 bài</span></div>
+<section class="content" aria-label="Điều khiển E-learning">
+<section class="status-pane" aria-label="Trạng thái hệ thống"><div class="pane-title" aria-hidden="true">01 / TRẠNG THÁI</div><div class="status-body"><p id="message" class="banner" role="status" aria-live="polite">Đang tìm các môn còn bài giảng chưa học…</p><a id="open-elearning" class="open-elearning" href="https://elearning.cmcu.edu.vn/" target="_blank" rel="noopener noreferrer" hidden>Truy cập tại đây ↗</a></div></section>
+<div class="course-field"><label id="course-label" for="course-select">02 / CHỌN MÔN HỌC</label><div class="command-line"><span class="shell-prompt" aria-hidden="true">▣</span><select id="course-select" disabled><option value="">Đang tải môn học…</option></select></div></div>
+<section class="queue-pane" aria-labelledby="queue-title">
+<div class="list-heading"><h2 id="queue-title">03 / BÀI GIẢNG</h2><span id="lesson-count" class="count">0 bài</span></div>
 <div class="lesson-area" tabindex="0" role="region" aria-label="Nội dung và trạng thái bài giảng">
-<p id="run-status" class="lesson-message" role="status" aria-live="polite" hidden></p>
-<p id="lesson-message" class="lesson-message" role="status" aria-live="polite"></p>
+<p id="run-status" class="lesson-message" role="status" aria-live="polite" hidden></p><p id="lesson-message" class="lesson-message" role="status" aria-live="polite"></p>
 <ul id="lessons" class="lesson-list" aria-label="Bài giảng chưa hoàn thành"></ul>
-<details id="uncertain-panel" hidden><summary id="uncertain-summary">Bài giảng cần kiểm tra điều kiện</summary><ul id="uncertain-lessons" class="lesson-list"></ul></details>
-<p id="lesson-source" class="note"></p></div><p id="batch-status" class="note batch-status" role="status"></p>
-<footer><button id="run-all" class="button button--primary secondary button--run-all" type="button" disabled title="Chạy các bài giảng chưa hoàn thành trong tất cả môn"><span class="run-all-icon" aria-hidden="true">▶</span><span id="run-all-label">CHẠY TẤT CẢ</span><span id="run-all-badge" class="run-all-badge">Tối đa 3 bài</span></button>
-<p class="note footer-note">Chạy tối đa 3 bài song song · Xác minh hoàn thành từ server</p></footer>
-</section></main><script type="module" src="js/popup.js"></script></body></html>
+<details id="uncertain-panel" hidden><summary id="uncertain-summary">Bài giảng cần kiểm tra điều kiện</summary><ul id="uncertain-lessons" class="lesson-list"></ul></details><p id="lesson-source" class="note"></p>
+</div></section>
+<p id="batch-status" class="note batch-status" role="status"></p>
+<footer><div class="executor-heading"><span>SẴN SÀNG TIẾP TỤC?</span><span>Tối đa 3 bài song song</span></div><button id="run-all" class="button button--primary secondary button--run-all" type="button" disabled title="Chạy các bài giảng chưa hoàn thành trong tất cả môn"><span class="run-all-icon" aria-hidden="true">▶</span><span id="run-all-label">CHẠY TẤT CẢ</span><span id="run-all-badge" class="run-all-badge">Tối đa 3 bài</span></button><p class="note footer-note">✓ Xác minh hoàn thành từ server</p></footer>
+</section></main><script src="js/theme.js"></script><script type="module" src="js/popup.js"></script></body></html>
